@@ -549,7 +549,7 @@ class SEQUENCER_OT_push_to_talk(Operator):
         sound_strip = sequence_ed.sequences.new_sound(
             name, self.filepath, self.strip_channel, self.frame_start
         )
-        sound_strip.frame_start = context.scene.frame_current - sound_strip.frame_final_duration
+        sound_strip.frame_start = (context.scene.frame_current - sound_strip.frame_final_duration) + addon_prefs.latency_offset
 
         return {'FINISHED'}
 
@@ -652,7 +652,7 @@ class SEQUENCER_PT_push_to_talk(Panel):
 
         col.prop(addon_prefs, "prefix")
         col.prop(addon_prefs, "sounds_dir")
-
+        col.prop(addon_prefs, "latency_offset")
         col.separator()
         col.prop(addon_prefs, "audio_input_device")
         # DEBUG
@@ -693,6 +693,13 @@ class SEQUENCER_PushToTalk_Preferences(AddonPreferences):
         name="Audio Input Device (Linux)",
         description="Hardware slot of the audio input device given by 'arecord -L'",
         default="default",
+    )
+    latency_offset: bpy.props.IntProperty(
+        name="Latency Offset",
+        description="Offset in frames to account for latency",
+        default=0,
+        min=-100,
+        max=100,
     )
     audio_device_darwin: StringProperty(
         name="Audio Input Device (macOS)",
