@@ -62,6 +62,10 @@ addon_dir = pathlib.Path(__file__).parent.resolve()
 atunc_exe_path = addon_dir / "atunc" / "atunc"
 ffmpeg_exe_path = shutil.which("ffmpeg")
 
+# Blender 4.4 renamed "Sequence" to "Strip" and deprecated "sequence_editor.sequences".
+# This script needs to access one or the other depending on the Blender version.
+USE_STRIPS = ((bpy.app.version[0] == 4 and bpy.app.version[1] >= 4) or bpy.app.version[0] > 4)
+
 NO_DEVICE = ("no device found", "no audio device found", "Could not find a connected microphone")
 
 
@@ -318,15 +322,21 @@ class SEQUENCER_OT_push_to_talk(Operator):
         """Add a color strip to mark the current progress of the recording."""
 
         scene = context.scene
+        strips = scene.sequence_editor.strips if USE_STRIPS else scene.sequence_editor.sequences
+
         self.frame_start = scene.frame_current
 
-        strip = scene.sequence_editor.sequences.new_effect(
-            name="Recording...",
-            type='COLOR',
-            channel=1,
-            frame_start=self.frame_start,
-            frame_end=self.frame_start + 1,
-        )
+        strip_data = {
+            "name": "Recording...",
+            "type": 'COLOR',
+            "channel": 1,
+            "frame_start": self.frame_start,
+        }
+        if bpy.app.version[0] >= 5:
+            strip_data["length"] = 1
+        else:
+            strip_data["frame_end"] = self.frame_start + 1
+        strip = strips.new_effect(**strip_data)
         strip.color = (0.5607842206954956, 0.21560697257518768, 0.1903851181268692)
         strip.blend_alpha = 0.0
 
@@ -522,9 +532,11 @@ class SEQUENCER_OT_push_to_talk(Operator):
         # Remove the temporary visual feedback strip.
         color_strip = SEQUENCER_OT_push_to_talk.visual_feedback_strip
         if color_strip and color_strip.name:
-            SEQUENCER_OT_push_to_talk.visual_feedback_strip = None
             sequence_ed = context.scene.sequence_editor
-            sequence_ed.sequences.remove(color_strip)
+            strips = sequence_ed.strips if USE_STRIPS else sequence_ed.sequences
+
+            SEQUENCER_OT_push_to_talk.visual_feedback_strip = None
+            strips.remove(color_strip)
 
         # Update this operator's state.
         SEQUENCER_OT_push_to_talk.is_running = False
@@ -541,12 +553,13 @@ class SEQUENCER_OT_push_to_talk(Operator):
         # Cleanup execution state
         self.on_cancel_or_finish(context)
 
-        sequence_ed = context.scene.sequence_editor
         addon_prefs = context.preferences.addons[ADDON_ID].preferences
+        sequence_ed = context.scene.sequence_editor
+        strips = sequence_ed.strips if USE_STRIPS else sequence_ed.sequences
 
         # Create a new sound strip in the place of the dummy strip.
         name = addon_prefs.prefix
-        sound_strip = sequence_ed.sequences.new_sound(
+        sound_strip = strips.new_sound(
             name, self.filepath, self.strip_channel, self.frame_start
         )
         sound_strip.frame_start = context.scene.frame_current - sound_strip.frame_final_duration
