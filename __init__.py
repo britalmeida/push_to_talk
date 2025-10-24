@@ -694,12 +694,20 @@ class SEQUENCER_PushToTalk_Preferences(AddonPreferences):
         description="A label to name the created sound strips and files",
         default="temp_dialog",
     )
+
+    # Blender 4.5+ requires props to explicitly declare support for using "//" for paths relative to the blend file.
+    sounds_dir_prop_options = set()
+    if (bpy.app.version[0] == 4 and bpy.app.version[1] >= 5) or bpy.app.version[0] >= 5:
+        sounds_dir_prop_options = {'PATH_SUPPORTS_BLEND_RELATIVE'}
+
     sounds_dir: StringProperty(
         name="Sounds",
         description="Directory where to save the generated audio files",
         default="//",
-        subtype="FILE_PATH",
+        subtype="DIR_PATH",
+        options=sounds_dir_prop_options,
     )
+
     # Explicitly save an audio configuration per platform in case the same user uses Blender in
     # different platforms and syncs user settings.
     audio_device_linux: StringProperty(
