@@ -694,7 +694,7 @@ class SEQUENCER_PushToTalk_Preferences(AddonPreferences):
     bl_idname = ADDON_ID
 
     prefix: StringProperty(
-        name="Prefix",
+        name="Name Prefix",
         description="A label to name the created sound strips and files",
         default="temp_dialog",
     )
@@ -705,7 +705,7 @@ class SEQUENCER_PushToTalk_Preferences(AddonPreferences):
         sounds_dir_prop_options = {'PATH_SUPPORTS_BLEND_RELATIVE'}
 
     sounds_dir: StringProperty(
-        name="Sounds",
+        name="Sounds Dir",
         description="Directory where to save the generated audio files",
         default="//",
         subtype="DIR_PATH",
