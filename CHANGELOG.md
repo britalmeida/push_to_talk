@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Shiny and New
 - Tested to work with Blender 5.0.
+- Added a setting for which Sequencer channel the audio strips should go to by default. (#30)
+
+### Fixed
+- Directory where the audio files get saved to would display with a red warning in Blender 4.5+.
+- macOS: sometimes an iPhone microphone could show as the default (probably undesired) microphone.
 
 
 ## [1.1.0] - 2025-03-12

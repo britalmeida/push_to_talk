@@ -49,8 +49,8 @@ from string import whitespace
 from subprocess import Popen, PIPE, TimeoutExpired
 
 import bpy
-from bpy.props import StringProperty, EnumProperty
-from bpy.types import Operator, Panel, AddonPreferences
+from bpy.props import EnumProperty, IntProperty, StringProperty
+from bpy.types import AddonPreferences, Operator, Panel
 
 
 log = logging.getLogger(ADDON_SHORTNAME)
@@ -321,6 +321,7 @@ class SEQUENCER_OT_push_to_talk(Operator):
     def add_visual_feedback_strip(self, context):
         """Add a color strip to mark the current progress of the recording."""
 
+        addon_prefs = context.preferences.addons[ADDON_ID].preferences
         scene = context.scene
         strips = scene.sequence_editor.strips if USE_STRIPS else scene.sequence_editor.sequences
 
@@ -329,7 +330,7 @@ class SEQUENCER_OT_push_to_talk(Operator):
         strip_data = {
             "name": "Recording...",
             "type": 'COLOR',
-            "channel": 1,
+            "channel": addon_prefs.default_channel,  # Blender creates the channel or moves the strip if it is full.
             "frame_start": self.frame_start,
         }
         if bpy.app.version[0] >= 5:
@@ -667,6 +668,9 @@ class SEQUENCER_PT_push_to_talk(Panel):
         col.prop(addon_prefs, "sounds_dir")
 
         col.separator()
+        col.prop(addon_prefs, "default_channel")
+
+        col.separator()
         col.prop(addon_prefs, "audio_input_device")
         # DEBUG
         # col.prop(addon_prefs, "audio_device_linux", text="(linux Debug)")
@@ -706,6 +710,14 @@ class SEQUENCER_PushToTalk_Preferences(AddonPreferences):
         default="//",
         subtype="DIR_PATH",
         options=sounds_dir_prop_options,
+    )
+
+    default_channel: IntProperty(
+        name="Channel",
+        description="Sequencer channel where to add the audio strips. If a strip does not fit, it goes in the next available channel.",
+        default=1,
+        min=1,
+        max=128,  # MAX_CHANNELS in Blender's source.
     )
 
     # Explicitly save an audio configuration per platform in case the same user uses Blender in
