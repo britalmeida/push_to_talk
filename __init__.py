@@ -589,8 +589,6 @@ class SEQUENCER_OT_push_to_talk(Operator):
             scene = context.scene
             scene.frame_current = self.frame_start
 
-        return {'CANCELLED'}
-
     @classmethod
     def update_on_main_thread(cls):
         """Ticks even when the operator is not running. Needed to safely access the color strip."""
