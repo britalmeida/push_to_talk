@@ -453,10 +453,19 @@ class SEQUENCER_OT_push_to_talk(Operator):
             SEQUENCER_OT_push_to_talk.is_running = False
             return {'CANCELLED'}
 
+        # Start the audio recording sub-process.
         if not self.start_recording(context):
             SEQUENCER_OT_push_to_talk.is_running = False
             return {'CANCELLED'}
 
+        # If the playhead is about to loop, go already to the beginning before
+        # starting the recording. Otherwise, since the behaviour when recording
+        # is to stop at the end of the frame range, it would result in a 1 frame
+        # strip with not enough time to start the recording process.
+        if context.scene.frame_current >= context.scene.frame_end - 1:
+            context.scene.frame_current = context.scene.frame_start
+
+        # Add visual feedback that the recording is in progress.
         self.add_visual_feedback_strip(context)
 
         # Ensure that the timeline is playing
