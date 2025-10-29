@@ -381,47 +381,59 @@ class SEQUENCER_OT_push_to_talk(Operator):
             )
             return False
 
+        sounds_dir_sys = bpy.path.abspath(addon_prefs.sounds_dir)
+        success, error_msg = SEQUENCER_OT_push_to_talk.check_sounds_dir(sounds_dir_sys)
+        if not success:
+            dir_str = sounds_dir_sys if sounds_dir_sys else addon_prefs.sounds_dir
+            cls.poll_message_set(
+                f"Can not save audio files to '{dir_str}'\n"
+                f"{error_msg}\n\n"
+                "Configure the folder in the Sequencer's sidebar > Push to Talk")
+            return False
+
         # This operator is available only in the sequencer area of the sequence editor.
         return context.space_data.type == 'SEQUENCE_EDITOR' and (
             context.space_data.view_type == 'SEQUENCER'
             or context.space_data.view_type == 'SEQUENCER_PREVIEW'
         )
 
-    def generate_filename(self, context) -> bool:
-        """Check filename availability for the sound file."""
+    @classmethod
+    def check_sounds_dir(cls, sounds_dir_sys) -> tuple[bool, str]:
+        """Returns a user message if there is a problem with the audio file directory."""
 
-        addon_prefs = context.preferences.addons[ADDON_ID].preferences
-
-        # Resolve possible paths relative to the blend file to a system path
-        sounds_dir_sys = bpy.path.abspath(addon_prefs.sounds_dir)
+        # Resolve possible paths relative to the blend file to a system path.
         if not os.path.isdir(sounds_dir_sys):
             if bpy.path.abspath('//') == '':
                 reason = ".blend file needs to be saved so the sound clips go in the same directory"
             else:
                 reason = f"directory to save the sound clips does not exist: '{sounds_dir_sys}'"
-            self.report({'ERROR'}, f"Could not record audio: {reason}")
-            return False
+            return False, reason
 
         if not os.access(sounds_dir_sys, os.W_OK):
-            self.report(
-                {'ERROR'},
-                "Could not record audio: the directory to save the sound clips is not writable",
-            )
-            return False
+            return False, "the directory to save the sound clips is not writable"
+
+        return True, ""
+
+    def generate_filename(self, context) -> tuple[bool, str]:
+        """Create a filename for the sound file. Returns False and a user message if problemo."""
+
+        addon_prefs = context.preferences.addons[ADDON_ID].preferences
+
+        # Resolve possible paths relative to the blend file to a system path.
+        sounds_dir_sys = bpy.path.abspath(addon_prefs.sounds_dir)
+        success, error_msg = SEQUENCER_OT_push_to_talk.check_sounds_dir(sounds_dir_sys)
+        if not success:
+            return False, error_msg
 
         timestamp = datetime.datetime.now().strftime("_%Y-%m-%d_%H-%M-%S")
 
         self.filepath = f"{sounds_dir_sys}{addon_prefs.prefix}{timestamp}.wav"
 
         if os.path.exists(self.filepath):
-            self.report(
-                {'ERROR'},
-                f"Could not record audio: "
-                f"a file already exists where the sound clip would be saved: {self.filepath}"
-            )
-            return False
+            reason = f"a file already exists where the sound clip would be saved: {self.filepath}"
+            return False, reason
 
-        return True
+        return True, ""
 
     def start_recording(self, context) -> bool:
         """Start a process to record audio."""
@@ -472,8 +484,10 @@ class SEQUENCER_OT_push_to_talk(Operator):
         SEQUENCER_OT_push_to_talk.is_running = True
 
         # Generate the name to save the audio file.
-        if not self.generate_filename(context):
+        success, error_msg = self.generate_filename(context)
+        if not success:
             SEQUENCER_OT_push_to_talk.is_running = False
+            self.report({'ERROR'}, f"Could not record audio: {error_msg}")
             return {'CANCELLED'}
 
         # Start the audio recording sub-process.
@@ -698,6 +712,13 @@ class SEQUENCER_PT_push_to_talk(Panel):
 
         col.prop(addon_prefs, "prefix")
         col.prop(addon_prefs, "sounds_dir")
+        sounds_dir_sys = bpy.path.abspath(addon_prefs.sounds_dir)
+        success, error_msg = SEQUENCER_OT_push_to_talk.check_sounds_dir(sounds_dir_sys)
+        if not success:
+            row = col.row()
+            row.alignment = 'RIGHT'
+            row.alert = True
+            row.label(text=error_msg, icon='ERROR')
 
         col.separator()
         col.prop(addon_prefs, "default_channel")
