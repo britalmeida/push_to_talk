@@ -345,6 +345,9 @@ class SEQUENCER_OT_push_to_talk(Operator):
 
     @classmethod
     def poll(cls, context):
+        # Disable the record button and provide user information if there is a problem.
+        # Note: see also the errors shown in the configuration panel. Many overlap.
+
         if os_platform not in supported_platforms:
             cls.poll_message_set(f"recording not supported on {os_platform}")
             return False
@@ -368,6 +371,14 @@ class SEQUENCER_OT_push_to_talk(Operator):
         addon_prefs = context.preferences.addons[ADDON_ID].preferences
         if addon_prefs.audio_input_device == NO_DEVICE:
             cls.poll_message_set("no audio device found. Is there a microphone plugged in?")
+            return False
+
+        if context.scene.sync_mode != 'AUDIO_SYNC':
+            cls.poll_message_set(
+                "Playback mode should be set to 'Sync to Audio'\n"
+                "Other modes lead to timing issues.\n\n"
+                "Go to: Timeline Editor > Playback > Sync"
+            )
             return False
 
         # This operator is available only in the sequencer area of the sequence editor.
@@ -669,6 +680,8 @@ class SEQUENCER_PT_push_to_talk(Panel):
         layout.use_property_split = True
         layout.use_property_decorate = False
 
+        # Disable the configuration panel and provide user information if there is a problem.
+        # Note: see also the errors shown in the operator poll(). Many overlap.
         problem_found = ""
         if os_platform not in supported_platforms:
             problem_found = f"Recording on {os_platform} is not supported"
