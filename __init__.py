@@ -18,17 +18,6 @@
 
 # <pep8-100 compliant>
 
-bl_info = {
-    "name": "Push To Talk",
-    "author": "Inês Almeida, Francesco Siddi",
-    "version": (1, 1, 0),
-    "blender": (3, 3, 0),
-    "location": "Video Sequence Editor",
-    "description": "Convenient recording of scratch dialog for an edit",
-    "doc_url": "https://github.com/britalmeida/blender_addon_push_to_talk",
-    "category": "Sequencer",
-}
-
 ADDON_ID = __package__  # Expected to be: 'bl_ext.blender_org.push_to_talk'
 ADDON_SHORTNAME = "push_to_talk"
 

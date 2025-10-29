@@ -39,28 +39,19 @@ Note: this add-on is available as an extension, but is not on [extensions.blende
 2. `Drag&drop` the ZIP into Blender.
 
 
-### Installing as Legacy Add-on
-
-1. Download the latest extension release or the repository as ZIP file.
-2. In Blender's `Edit > Preferences > Add-ons`, click `Install` and select the ZIP.
-
 ### Updating
 
-1. Remove a previous version if installed as an add-on:  
-   In Blender's `Edit > Preferences > Add-ons`, find this add-on, expand it, and click `Remove`.
-2. Download and install a new version as an extension.  
-   New versions of an extension can simply be installed on top without needing to manually delete the previous version.
-   This add-on is still provided as "Legacy Add-on" for versions of Blender 4.1 and older.
+1. Download and install a new version.  
+   Newer versions of an extension can simply be installed on top without needing to manually delete the previous version.
 
 ### Compatibility
 
-| Blender Version    | Status      |
-|--------------------|-------------|
-| 4.3, 4.4, 4.5      | Supported   |
-| 4.2 LTS            | Supported   |
-| 3.6 LTS            | Supported   |
-| 3.3 LTS            | Supported   |
-| 2.93 LTS and older | Unsupported |
+| Blender Version | Status      |
+|-----------------|-------------|
+| 5.0+            | Supported   |
+| 4.5 LTS         | Supported   |
+| 4.2 LTS         | Supported   |
+| 4.1 and older   | Unsupported |
 
 
 ## Development
