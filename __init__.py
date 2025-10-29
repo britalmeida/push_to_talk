@@ -357,11 +357,13 @@ class SEQUENCER_OT_push_to_talk(Operator):
             return False
 
         # On macOS, Blender's parent process needs to have microphone entitlements.
-        # Blender itself does not have them as of v5.0. The session ID of a graphical standalone process should be 1.
+        # Blender itself does not have them as of v5.0.
+        # The session ID of a graphical standalone process should be 1.
         if os_platform == 'Darwin' and os.getsid(os.getpid()) == 1:
             cls.poll_message_set(
                 "Blender needs to be launched from a terminal\n"
-                "Why? macOS requires user permission to record a microphone, but Blender does not support this.\n"
+                "Why? macOS requires user permission to record a microphone, "
+                "but Blender does not support this.\n"
                 "A terminal can ask this permission instead of Blender.\n\n"
                 "How to:\n"
                 "Open Terminal and type: ./Applications/Blender.app/Contents/MacOS/Blender\n"
@@ -752,7 +754,8 @@ class SEQUENCER_PushToTalk_Preferences(AddonPreferences):
         default="temp_dialog",
     )
 
-    # Blender 4.5+ requires props to explicitly declare support for using "//" for paths relative to the blend file.
+    # Blender 4.5+ requires props to explicitly declare support for using "//" for
+    # paths relative to the blend file.
     sounds_dir_prop_options = set()
     if (bpy.app.version[0] == 4 and bpy.app.version[1] >= 5) or bpy.app.version[0] >= 5:
         sounds_dir_prop_options = {'PATH_SUPPORTS_BLEND_RELATIVE'}
@@ -767,7 +770,8 @@ class SEQUENCER_PushToTalk_Preferences(AddonPreferences):
 
     default_channel: IntProperty(
         name="Channel",
-        description="Sequencer channel where to add the audio strips. If a strip does not fit, it goes in the next available channel.",
+        description="Sequencer channel where to add the audio strips. "
+                    "If a strip does not fit, it goes in the next available channel.",
         default=1,
         min=1,
         max=128,  # MAX_CHANNELS in Blender's source.
