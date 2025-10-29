@@ -353,6 +353,18 @@ class SEQUENCER_OT_push_to_talk(Operator):
             cls.poll_message_set("ffmpeg not found separately installed")
             return False
 
+        # On macOS, Blender's parent process needs to have microphone entitlements.
+        # Blender itself does not have them as of v5.0. The session ID of a graphical standalone process should be 1.
+        if os_platform == 'Darwin' and os.getsid(os.getpid()) == 1:
+            cls.poll_message_set(
+                "Blender needs to be launched from a terminal\n"
+                "Why? macOS requires user permission to record a microphone, but Blender does not support this.\n"
+                "A terminal can ask this permission instead of Blender.\n\n"
+                "How to:\n"
+                "Open Terminal and type: ./Applications/Blender.app/Contents/MacOS/Blender\n"
+                "Read more on the online manual: advanced > command_line > launch > macos")
+            return False
+
         addon_prefs = context.preferences.addons[ADDON_ID].preferences
         if addon_prefs.audio_input_device == NO_DEVICE:
             cls.poll_message_set("no audio device found. Is there a microphone plugged in?")
