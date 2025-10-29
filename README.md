@@ -16,7 +16,7 @@ Please account for some latency in starting the recording (less than a second).
 
 
 #### Audio files
-Recordings are stored as WAV files called `temp_audio_...` next to the .blend file, with options to choose another location and name scheme.
+Recordings are stored as WAV files called `temp_dialog_%TIME%` next to the .blend file, with options to choose another location and name scheme.
 
 #### Microphone
 If there is more than one microphone available, a specific one can be selected in the recording configuration panel.
@@ -28,12 +28,13 @@ If there is more than one microphone available, a specific one can be selected i
 - **`ffmpeg`** (Windows and Linux). See [instructions for Windows](https://www.geeksforgeeks.org/how-to-install-ffmpeg-on-windows/).
 - **`arecord`** (Linux only). It is part of the `alsa-utils` package.
 
-Note: macOS does not have additional requirements.
+Note: macOS does not have additional requirements, but recording only works when Blender is launched from a terminal.  
+[Read how in the Blender Manual](https://docs.blender.org/manual/en/latest/advanced/command_line/launch/macos.html).
 
 
 ### Installing as Extension
 
-Note: this add-on is available as an extension, but is not on [extensions.blender.org](https://extensions.blender.org) since it requires dependencies.
+Note: this add-on is not on [extensions.blender.org](https://extensions.blender.org) since it requires dependencies.
 
 1. Download the [latest extension release from GitHub](https://github.com/britalmeida/push_to_talk/releases).
 2. `Drag&drop` the ZIP into Blender.
@@ -41,7 +42,7 @@ Note: this add-on is available as an extension, but is not on [extensions.blende
 
 ### Updating
 
-1. Download and install a new version.  
+1. Download and drag&drop a new ZIP into Blender.  
    Newer versions of an extension can simply be installed on top without needing to manually delete the previous version.
 
 ### Compatibility
@@ -57,7 +58,7 @@ Note: this add-on is available as an extension, but is not on [extensions.blende
 ## Development
 
 Push to Talk was initially made for recording temp dialog for [Sprite Fright](https://studio.blender.org/projects/sprite-fright/) at Blender Studio.  
-It has since gotten improvements and support for microphone recording on all platforms.
+It has since gotten improvements and support for microphone recording on all platforms.  
 It is considered stable and with no plans for future development.  
 We do address bugs and questions, the add-on is actively maintained.
 
