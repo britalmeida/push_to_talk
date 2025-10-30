@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "push_to_talk"
-version = "1.1.0"
+version = "1.2.0"
 type = "add-on"
 
 name = "Push To Talk"
@@ -10,7 +10,7 @@ tags = ["Sequencer"]
 
 license = ["SPDX:GPL-3.0-or-later"]
 
-blender_version_min = "3.3.0"
+blender_version_min = "4.2.0"
 
 maintainer = "Inês Almeida, Francesco Siddi"
 website = "https://github.com/britalmeida/blender_addon_push_to_talk"

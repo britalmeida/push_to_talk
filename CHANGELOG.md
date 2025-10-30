@@ -5,15 +5,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
-## WIP
+## [1.2.0] - 2025-10-30
 
 ### Shiny and New
 - Tested to work with Blender 5.0.
 - Added a setting for which Sequencer channel the audio strips should go to by default. (#30)
+- Improved warnings when there are problems with the audio files directory or playback mode (#28)
 
 ### Fixed
-- Directory where the audio files get saved to would display with a red warning in Blender 4.5+.
+- Property for the directory where the audio files get saved would display with a red warning in Blender 4.5+.
+- Unhelpful behavior when starting to record at the end of the frame range.
+- Warning when quitting while recording.
+- macOS: recordings with no sound. (#27)
+  This would happen when Blender would be launched as normal instead of from a terminal or IDE.
+  macOS requires user permission to record a microphone, but Blender does not support this.
+  As a workaround, a terminal can ask this permission instead of Blender.
+  Unless Blender adds support, macOS users need to launch Blender from the terminal.
+  There is now a warning in the UI to explain this and prevent further confusion due to empty audio files.
 - macOS: sometimes an iPhone microphone could show as the default (probably undesired) microphone.
+
+### Removed
+- Packaging as a legacy add-on.
+  Since Blender 4.2 supports extensions and is the oldest version in LTS,
+  going forward this add-on is only packaged as an extension.
 
 
 ## [1.1.0] - 2025-03-12
