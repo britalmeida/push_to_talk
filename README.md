@@ -28,13 +28,10 @@ If there is more than one microphone available, a specific one can be selected i
 - **`ffmpeg`** (Windows and Linux). See [instructions for Windows](https://www.geeksforgeeks.org/how-to-install-ffmpeg-on-windows/).
 - **`arecord`** (Linux only). It is part of the `alsa-utils` package.
 
-Note: macOS does not have additional requirements, but recording only works when Blender is launched from a terminal.  
-[Read how in the Blender Manual](https://docs.blender.org/manual/en/latest/advanced/command_line/launch/macos.html).
-
 
 ### Installing as Extension
 
-Note: this add-on is not on [extensions.blender.org](https://extensions.blender.org) since it requires dependencies.
+Note: this add-on is not on [extensions.blender.org](https://extensions.blender.org) because it requires dependencies.
 
 1. Download the [latest extension release from GitHub](https://github.com/britalmeida/push_to_talk/releases).
 2. `Drag&drop` the ZIP into Blender.
