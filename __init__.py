@@ -106,22 +106,23 @@ def get_audio_devices_list_linux():
                 # Show only names which are likely to be an input device.
                 # Skip names that are known to be something else.
                 if not (
-                    line in ["null", "oss", "pulse", "speex"]
-                    or line.startswith(("surround", "usbstream", "front"))
+                    line in ["null", "oss", "pulse", "speex", "pipewire", "jack"]
+                    or line.startswith(("surround", "usbstream", "front", "rear", "center", "hdmi"))
                     or line.endswith(("rate", "mix", "snoop"))
                 ):
                     # Found one!
-                    should_discard = False  # Assume this is a capture device.
                     pcm_id = line
                     name = pcm_id  # Fallback UI name same as ID.
-                    desc = pcm_id  # Start tooltip with the ID.
-                    # Try to get its description, which is a following unknown nr of indented lines.
+                    desc = pcm_id  # Start the tooltip with the ID.
+                    # Try to get the description, which is an unknown nr of indented lines.
                     j = i + 1
                     if j < num_lines:
                         # Get the first description line as UI name.
                         next_line = output_lines[j].decode('utf-8')
                         if is_indented(next_line):
                             name = next_line.lstrip()
+                        if "Output" in name or "Server" in name:
+                            continue  # Not a capture device.
 
                         # Get subsequent description lines as UI tooltip.
                         j = j + 1
@@ -133,12 +134,10 @@ def get_audio_devices_list_linux():
                                 j = j + 1
                             else:
                                 break  # Got to the next unindented ID.
+                        if "Output" in desc or "Server" in desc:
+                            continue  # Not a capture device.
 
-                        if "Output" in desc:
-                            should_discard = True
-
-                    if not should_discard:
-                        sound_cards.append((pcm_id, name, desc))
+                    sound_cards.append((pcm_id, name, desc))
 
     # Output an EnumProperty list of tuples, e.g.:
     # [('sysdefault:CARD=PCH', 'HDA Intel PCH, ALC269VC Analog', 'sysdefault:CARD=PCH     Default Audio Device'), ...]
