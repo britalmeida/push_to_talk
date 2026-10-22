@@ -50,6 +50,7 @@ supported_platforms = {'Linux', 'Darwin', 'Windows'}
 addon_dir = pathlib.Path(__file__).parent.resolve()
 atunc_exe_path = addon_dir / "atunc" / "atunc"
 ffmpeg_exe_path = shutil.which("ffmpeg")
+arecord_exe_path = shutil.which("arecord")
 
 # Blender 4.4 renamed "Sequence" to "Strip" and deprecated "sequence_editor.sequences".
 # This script needs to access one or the other depending on the Blender version.
@@ -65,7 +66,6 @@ def get_audio_devices_list_linux():
     """Get list of audio devices on Linux."""
 
     # Get named devices using ALSA and arecord.
-    arecord_exe_path = shutil.which("arecord")
     if not arecord_exe_path:
         return []
 
@@ -342,7 +342,10 @@ class SEQUENCER_OT_push_to_talk(Operator):
 
         addon_prefs = context.preferences.addons[ADDON_ID].preferences
         if addon_prefs.audio_input_device == NO_DEVICE:
-            cls.poll_message_set("no audio device found. Is there a microphone plugged in?")
+            if os_platform == 'Linux' and not arecord_exe_path:
+                cls.poll_message_set("arecord from alsa-utils not found separately installed")
+            else:
+                cls.poll_message_set("no audio device found. Is there a microphone plugged in?")
             return False
 
         if context.scene.sync_mode != 'AUDIO_SYNC':
@@ -791,6 +794,11 @@ def register():
     if os_platform not in supported_platforms:
         log.warning(
             f"PushToTalk add-on is not supported on {os_platform}. Recording will not work."
+        )
+    if os_platform == 'Linux' and not arecord_exe_path:
+        log.warning(
+            """PushToTalk add-on could not find arecord from alsa-utils separately installed.\n"""
+            """Microphone detection will not work."""
         )
     if os_platform in ['Linux', 'Windows'] and not ffmpeg_exe_path:
         log.warning(
