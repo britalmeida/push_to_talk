@@ -74,8 +74,12 @@ def get_audio_devices_list_linux():
 
         arecord_output = proc.stdout.read()
 
+        # Note: arecord supports listing capture devices (-l) and pcms (-L).
+        # Since the identifier is needed, we use -L.
+        # It could be nice to cross check with -l, but not trivial and the
+        # current parsing may be good enough.
+
         # Example output from arecord -L:
-        # Note: could cross check with arecord -l to get only capture devices, but not trivial.
         # surround21
         #     2.1 Surround output to Front and Subwoofer speakers
         # null
@@ -105,37 +109,29 @@ def get_audio_devices_list_linux():
             if not is_indented(line):
                 # Show only names which are likely to be an input device.
                 # Skip names that are known to be something else.
-                if not (
-                    line in ["null", "oss", "pulse", "speex", "pipewire", "jack"]
-                    or line.startswith(("surround", "usbstream", "front", "rear", "center", "hdmi"))
-                    or line.endswith(("rate", "mix", "snoop"))
+                if (
+                    "CARD=" in line
+                    and not line.startswith(("surround", "usbstream", "front", "rear", "center", "hdmi"))
                 ):
                     # Found one!
                     pcm_id = line
-                    name = pcm_id  # Fallback UI name same as ID.
+
+                    # Parse the ID into a more human friendly format.
+                    # e.g. sysdefault:CARD=PCH  -> PCH
+                    name = pcm_id.split("CARD=", 1)[1]  # Split once, get part 1.
+
+                    # Get the description, which is an unknown nr of indented lines.
                     desc = pcm_id  # Start the tooltip with the ID.
-                    # Try to get the description, which is an unknown nr of indented lines.
                     j = i + 1
-                    if j < num_lines:
-                        # Get the first description line as UI name.
+                    while j < num_lines:
                         next_line = output_lines[j].decode('utf-8')
                         if is_indented(next_line):
-                            name = next_line.lstrip()
-                        if "Output" in name or "Server" in name:
-                            continue  # Not a capture device.
-
-                        # Get subsequent description lines as UI tooltip.
-                        j = j + 1
-                        while j < num_lines:
-                            next_line = output_lines[j].decode('utf-8')
-
-                            if is_indented(next_line):
-                                desc += next_line
-                                j = j + 1
-                            else:
-                                break  # Got to the next unindented ID.
-                        if "Output" in desc or "Server" in desc:
-                            continue  # Not a capture device.
+                            desc += "\n" + next_line
+                            j = j + 1
+                        else:
+                            break  # Got to the next unindented ID.
+                    if "Output" in desc or "Server" in desc:
+                        continue  # Not a capture device.
 
                     sound_cards.append((pcm_id, name, desc))
 
