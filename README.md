@@ -46,9 +46,8 @@ Note: this add-on is not on [extensions.blender.org](https://extensions.blender.
 
 | Blender Version | Status      |
 |-----------------|-------------|
-| 5.0+            | Supported   |
-| 4.5 LTS         | Supported   |
-| 4.2 LTS         | Supported   |
+| 5.3+            | Supported   |
+| 4.5 & 5.2 LTS   | Supported   |
 | 4.1 and older   | Unsupported |
 
 
@@ -56,7 +55,16 @@ Note: this add-on is not on [extensions.blender.org](https://extensions.blender.
 
 Push to Talk was initially made for recording temp dialog for [Sprite Fright](https://studio.blender.org/projects/sprite-fright/) at Blender Studio.  
 It has since gotten improvements and support for microphone recording on all platforms.  
-It is considered stable and with no plans for future development.  
-We do address bugs and questions, the add-on is actively maintained.
 
+This add-on is considered stable, with no plans for future development.  
+We do address bugs and questions, the add-on is actively maintained.  
 Contributions and feedback are very welcome.
+
+Blender is looking to implement audio recording as core functionality.  
+Eventually the functionality from this add-on will be in Blender out-of-the box with no add-on needed.  
+Push to Talk will then be archived for use as is in older Blender versions.  
+Until the rewrite as core functionality, this add-on continues to be maintained.  
+[Get involved in the Voiceover project](https://projects.blender.org/blender/blender/issues/153779).  
+
+And as always!
+[Support Blender development 🧡](https://fund.blender.org/)
